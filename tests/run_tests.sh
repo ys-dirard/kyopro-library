@@ -10,12 +10,26 @@ if [ -z "$CXX" ]; then
         if command -v "$c" >/dev/null && "$c" --version 2>/dev/null | grep -q "Free Software Foundation"; then CXX="$c"; break; fi
     done
 fi
-[ -n "$CXX" ] || { echo "GCC が見つかりません（Mac は brew install gcc）"; exit 1; }
+STD="-std=gnu++23"
+EXTRA=""
+if [ -z "$CXX" ]; then
+    # GCC がなければ clang を使う（bits/stdc++.h は compat/ で補い、通る中で一番新しい言語の版を選ぶ）
+    for c in clang++ c++ g++; do
+        if command -v "$c" >/dev/null && "$c" --version 2>/dev/null | grep -qi clang; then CXX="$c"; break; fi
+    done
+    [ -n "$CXX" ] || { echo "C++ のコンパイラが見つかりません（Mac は xcode-select --install）"; exit 1; }
+    EXTRA="-I compat"
+    STD="-std=c++17"
+    for s in gnu++20 gnu++2a gnu++17; do
+        if echo 'int main(){}' | "$CXX" -std=$s -fsyntax-only -x c++ - 2>/dev/null; then STD="-std=$s"; break; fi
+    done
+    echo "GCC がないので $CXX $STD でテストします"
+fi
 status=0
 for t in $(find tests -name '*_test.cpp' | sort); do
     out=".build/$(echo "$t" | tr '/' '_' | sed 's/\.cpp$//')"
     for flag in "" "-DLOCAL"; do
-        if ! "$CXX" -std=gnu++23 -O2 -Wall -Wextra $flag -I lib -o "$out" "$t"; then
+        if ! "$CXX" $STD -O2 -Wall -Wextra $flag $EXTRA -I lib -o "$out" "$t"; then
             echo "コンパイル失敗: $t $flag"; status=1; continue
         fi
         if ! "$out" 2>/dev/null; then

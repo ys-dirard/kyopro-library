@@ -40,6 +40,7 @@ AtCoder（C++）用の自作ライブラリです。日々の練習で必要に�
 
 - `@verified` には、そのコードを使って AC した問題の ID を書きます
 - テストは `tests/` に `*_test.cpp` として置き、`tests/run_tests.sh` で全部実行します（手元用の `-DLOCAL` 付きと、提出時と同じ付けない場合の両方）
+- `compat/bits/stdc++.h` は、GCC がない環境（Mac の clang など）で `#include <bits/stdc++.h>` を使えるようにするための代わりのファイルです。kp と `tests/run_tests.sh` が clang を使うときだけ読みます。提出するコードには入りません
 
 ## ライセンス
 

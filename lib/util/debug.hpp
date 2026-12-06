@@ -9,6 +9,13 @@
 
 #ifdef LOCAL
 namespace debug_detail {
+// begin / end が使える型（vector、set、map など）かを調べる。C++17 で動く書き方にしてある
+template <class T, class = void>
+struct is_iterable : std::false_type {};
+template <class T>
+struct is_iterable<T, std::void_t<decltype(std::begin(std::declval<const T&>())), decltype(std::end(std::declval<const T&>()))>>
+    : std::true_type {};
+
 template <class T>
 void print(const T& x);
 
@@ -28,7 +35,7 @@ void print(const std::pair<A, B>& p) {
 
 template <class T>
 void print(const T& x) {
-    if constexpr (requires { std::begin(x); std::end(x); }) {
+    if constexpr (is_iterable<T>::value) {
         std::cerr << '[';
         bool first = true;
         for (const auto& e : x) {
