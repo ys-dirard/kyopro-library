@@ -1,0 +1,56 @@
+[
+ {
+  "path": "util/argsort.hpp",
+  "title": "argsort：値の順に並べた添字",
+  "tags": [
+   "ソート"
+  ],
+  "usage": [
+   "vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）",
+   "vector<int> idx = argsort(A, greater<>());    // 大きい順",
+   "vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で"
+  ],
+  "complexity": "O(N log N)",
+  "verified": [
+   "abc323_b",
+   "abc448_c"
+  ],
+  "author": "ai-assisted",
+  "deps": [],
+  "code": "// @title argsort：値の順に並べた添字\n// @tags ソート\n// @usage vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）\n// @usage vector<int> idx = argsort(A, greater<>());    // 大きい順\n// @usage vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で\n// @complexity O(N log N)\n// @verified abc323_b abc448_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n// 添字 0, 1, ..., n-1 を、cmp(i, j) が true なら i を前に置く順に並べる。\n// 同じ順位どうしは添字の小さい順（stable_sort を使う）。\ntemplate <class Compare>\nstd::vector<int> argsort(int n, Compare cmp) {\n    std::vector<int> idx(n);\n    std::iota(idx.begin(), idx.end(), 0);\n    std::stable_sort(idx.begin(), idx.end(), cmp);\n    return idx;\n}\n\n// 配列 a の値の順に並べた添字。比較は値どうしの less（既定）か、渡した比較関数。\ntemplate <class T, class Less = std::less<>>\nstd::vector<int> argsort(const std::vector<T>& a, Less less = Less()) {\n    return argsort((int)a.size(), [&](int i, int j) { return less(a[i], a[j]); });\n}\n"
+ },
+ {
+  "path": "util/base.hpp",
+  "title": "基本の型と chmin / chmax",
+  "tags": [
+   "基本"
+  ],
+  "usage": [
+   "chmin(best, x);  // best より x が小さければ best = x にして true を返す",
+   "chmax(best, x);  // best より x が大きければ best = x にして true を返す"
+  ],
+  "complexity": "O(1)",
+  "verified": [
+   "abc361_c"
+  ],
+  "author": "ai-assisted",
+  "deps": [],
+  "code": "// @title 基本の型と chmin / chmax\n// @tags 基本\n// @usage chmin(best, x);  // best より x が小さければ best = x にして true を返す\n// @usage chmax(best, x);  // best より x が大きければ best = x にして true を返す\n// @complexity O(1)\n// @verified abc361_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\nusing ll = long long;\n\n// a より b が小さいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmin(T& a, const U& b) {\n    if (b < a) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n\n// a より b が大きいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmax(T& a, const U& b) {\n    if (a < b) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n"
+ },
+ {
+  "path": "util/debug.hpp",
+  "title": "debug：手元でだけ値を表示する",
+  "tags": [
+   "基本",
+   "デバッグ"
+  ],
+  "usage": [
+   "debug(x, v);  // 手元（-DLOCAL 付きでコンパイル）では標準エラーに「x = 3, v = [1, 2]」と出す。提出時は何もしない"
+  ],
+  "complexity": "表示する要素数に比例",
+  "verified": [],
+  "author": "ai-assisted",
+  "deps": [],
+  "code": "// @title debug：手元でだけ値を表示する\n// @tags 基本, デバッグ\n// @usage debug(x, v);  // 手元（-DLOCAL 付きでコンパイル）では標準エラーに「x = 3, v = [1, 2]」と出す。提出時は何もしない\n// @complexity 表示する要素数に比例\n// @verified\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n#ifdef LOCAL\nnamespace debug_detail {\ntemplate <class T>\nvoid print(const T& x);\n\ninline void print(const std::string& s) { std::cerr << '\"' << s << '\"'; }\ninline void print(const char* s) { std::cerr << '\"' << s << '\"'; }\ninline void print(char c) { std::cerr << '\\'' << c << '\\''; }\ninline void print(bool b) { std::cerr << (b ? \"true\" : \"false\"); }\n\ntemplate <class A, class B>\nvoid print(const std::pair<A, B>& p) {\n    std::cerr << '(';\n    print(p.first);\n    std::cerr << \", \";\n    print(p.second);\n    std::cerr << ')';\n}\n\ntemplate <class T>\nvoid print(const T& x) {\n    if constexpr (requires { std::begin(x); std::end(x); }) {\n        std::cerr << '[';\n        bool first = true;\n        for (const auto& e : x) {\n            if (!first) std::cerr << \", \";\n            first = false;\n            print(e);\n        }\n        std::cerr << ']';\n    } else {\n        std::cerr << x;\n    }\n}\n\ninline void show(const char*) { std::cerr << std::endl; }\n\ntemplate <class H, class... T>\nvoid show(const char* names, const H& h, const T&... t) {\n    const char* comma = names;\n    int depth = 0;\n    while (*comma && !(*comma == ',' && depth == 0)) {\n        if (*comma == '(' || *comma == '[' || *comma == '{' || *comma == '<') depth++;\n        if (*comma == ')' || *comma == ']' || *comma == '}' || *comma == '>') depth--;\n        comma++;\n    }\n    std::cerr.write(names, comma - names) << \" = \";\n    print(h);\n    if (*comma) {\n        std::cerr << \", \";\n        show(comma + 1 + (comma[1] == ' '), t...);\n    } else {\n        std::cerr << std::endl;\n    }\n}\n}  // namespace debug_detail\n#define debug(...) debug_detail::show(#__VA_ARGS__, __VA_ARGS__)\n#else\n#define debug(...) ((void)0)\n#endif\n"
+ }
+]
