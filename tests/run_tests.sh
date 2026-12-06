@@ -6,7 +6,7 @@ mkdir -p .build
 # GCC を探す（Mac の g++ は clang なので、Homebrew の g++-15 などを優先する）
 CXX="${CXX:-}"
 if [ -z "$CXX" ]; then
-    for c in g++-15 g++-14 g++-13 g++-12 g++; do
+    for c in $(compgen -c g++- | grep -E '^g\+\+-[0-9]+$' | sort -t- -k2 -nr | uniq) g++; do
         if command -v "$c" >/dev/null && "$c" --version 2>/dev/null | grep -q "Free Software Foundation"; then CXX="$c"; break; fi
     done
 fi
