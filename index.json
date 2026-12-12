@@ -38,6 +38,29 @@
   "code": "// @title 基本の型と chmin / chmax\n// @tags 基本\n// @usage chmin(best, x);  // best より x が小さければ best = x にして true を返す\n// @usage chmax(best, x);  // best より x が大きければ best = x にして true を返す\n// @complexity O(1)\n// @verified abc361_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\nusing ll = long long;\n\n// a より b が小さいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmin(T& a, const U& b) {\n    if (b < a) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n\n// a より b が大きいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmax(T& a, const U& b) {\n    if (a < b) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n"
  },
  {
+  "path": "util/bits.hpp",
+  "title": "bits：ビット演算の小道具（けた・1 の個数・部分集合・K 個の組み合わせ）",
+  "tags": [
+   "bit 全探索"
+  ],
+  "usage": [
+   "if (has_bit(mask, i)) { ... }                            // mask の i けた目（右から 0 けた目）が 1 か",
+   "int c = bit_count(mask);                                  // 1 のけたの個数（選んだ個数）",
+   "for (int i : bits_of(mask)) { ... }                       // 1 のけたの番号を小さい順に",
+   "for_each_submask(mask, [&](long long s) { ... });         // mask の部分集合を全部（mask 自身と 0 を含む、大きい順）",
+   "for_each_combination(N, K, [&](long long s) { ... });     // N 個からちょうど K 個を選ぶ選び方を全部（小さい順）"
+  ],
+  "complexity": "has_bit・bit_count O(1)、bits_of O(けた数)、for_each_submask O(2^(mask の 1 の個数))、for_each_combination O(C(N, K))",
+  "verified": [
+   "abc479_c",
+   "abc321_c",
+   "typical90_b"
+  ],
+  "author": "ai-assisted",
+  "deps": [],
+  "code": "// @title bits：ビット演算の小道具（けた・1 の個数・部分集合・K 個の組み合わせ）\n// @tags bit 全探索\n// @usage if (has_bit(mask, i)) { ... }                            // mask の i けた目（右から 0 けた目）が 1 か\n// @usage int c = bit_count(mask);                                  // 1 のけたの個数（選んだ個数）\n// @usage for (int i : bits_of(mask)) { ... }                       // 1 のけたの番号を小さい順に\n// @usage for_each_submask(mask, [&](long long s) { ... });         // mask の部分集合を全部（mask 自身と 0 を含む、大きい順）\n// @usage for_each_combination(N, K, [&](long long s) { ... });     // N 個からちょうど K 個を選ぶ選び方を全部（小さい順）\n// @complexity has_bit・bit_count O(1)、bits_of O(けた数)、for_each_submask O(2^(mask の 1 の個数))、for_each_combination O(C(N, K))\n// @verified abc479_c abc321_c typical90_b\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n// mask の i けた目（右から 0, 1, 2, ... と数える）が 1 なら true。i は 0 以上 63 未満\ntemplate <class T>\nbool has_bit(T mask, int i) {\n    return (static_cast<unsigned long long>(mask) >> i) & 1ULL;\n}\n\n// mask を 2 進数で書いたときの 1 の個数。mask は 0 以上\n// （C++20 の std::popcount は符号なし整数にしか使えず、名前もぶつかるので別の名前にしている）\ntemplate <class T>\nint bit_count(T mask) {\n    return __builtin_popcountll(static_cast<unsigned long long>(mask));\n}\n\n// mask の 1 のけたの番号を、小さい順に並べたもの。例：bits_of(0b1010) == {1, 3}\ntemplate <class T>\nstd::vector<int> bits_of(T mask) {\n    std::vector<int> res;\n    unsigned long long m = static_cast<unsigned long long>(mask);\n    for (int i = 0; m != 0; i++, m >>= 1) {\n        if (m & 1ULL) res.push_back(i);\n    }\n    return res;\n}\n\n// mask の部分集合 s（s のどの 1 のけたも mask で 1）を全部、大きい順に f(s) で渡す。\n// mask 自身と 0（何も選ばない）も渡す。個数は 2^(mask の 1 の個数)。\n// しくみ：s から 1 引くと、いちばん下の 1 が 0 になり、それより下が全部 1 になる。\n//   それと mask の & を取ると、「mask の中で s より小さい次の部分集合」になる。\ntemplate <class F>\nvoid for_each_submask(long long mask, F f) {\n    assert(mask >= 0);\n    long long s = mask;\n    while (true) {\n        f(s);\n        if (s == 0) break;          // 0 を渡したら終わり（0 - 1 = -1 で回り続けるのを防ぐ）\n        s = (s - 1) & mask;\n    }\n}\n\n// 0〜n-1 の n 個から、ちょうど k 個を選ぶ選び方 s を全部、小さい順に f(s) で渡す。個数は C(n, k)。\n// k == 0 なら 0 だけ、k > n なら何も渡さない。n は 62 以下。\n// しくみ（Gosper's hack）：今の s に対して、1 が k 個の数のうち s の次に大きいものを作る。\n//   low = いちばん下の 1、up = s + low（下から続く 1 のかたまりを 1 つ上に繰り上げる）、\n//   繰り上げで消えた 1 の個数から 1 つ減らした数だけ、いちばん下に 1 を詰め直す。\ntemplate <class F>\nvoid for_each_combination(int n, int k, F f) {\n    assert(0 <= n && n <= 62);\n    if (k < 0 || k > n) return;\n    if (k == 0) {\n        f(0LL);\n        return;\n    }\n    long long s = (1LL << k) - 1;   // いちばん小さい選び方：下から k 個\n    const long long limit = 1LL << n;\n    while (s < limit) {\n        f(s);\n        long long low = s & -s;     // いちばん下の 1\n        long long up = s + low;     // 下から続く 1 のかたまりを繰り上げる\n        s = (((s & ~up) / low) >> 1) | up;\n    }\n}\n"
+ },
+ {
   "path": "util/debug.hpp",
   "title": "debug：手元でだけ値を表示する",
   "tags": [

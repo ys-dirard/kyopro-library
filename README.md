@@ -21,6 +21,7 @@ AtCoder（C++）用の自作ライブラリです。日々の練習で必要に�
 |---|---|---|---|---|
 | [`util/argsort.hpp`](lib/util/argsort.hpp) | argsort：値の順に並べた添字 | O(N log N) | abc323_b abc448_c | AI と一緒 |
 | [`util/base.hpp`](lib/util/base.hpp) | 基本の型と chmin / chmax | O(1) | abc361_c | AI と一緒 |
+| [`util/bits.hpp`](lib/util/bits.hpp) | bits：ビット演算の小道具（けた・1 の個数・部分集合・K 個の組み合わせ） | has_bit・bit_count O(1)、bits_of O(けた数)、for_each_submask O(2^(mask の 1 の個数))、for_each_combination O(C(N, K)) | abc479_c abc321_c typical90_b | AI と一緒 |
 | [`util/debug.hpp`](lib/util/debug.hpp) | debug：手元でだけ値を表示する | 表示する要素数に比例 | — | AI と一緒 |
 <!-- index:end -->
 
